@@ -112,6 +112,10 @@ boot((world, live) =>
     hud.add({ glyph: "⎆", title: "carry", place: FORGE, act: () => (sound.unlock(), forge.carry()), cls: "carry" });
 
     // ---- the World's own input + clock drive everything
+    // Arrival settles the entered place to its document focus (the handoff lands it where the door was).
+    const focusOf = new Map(execution.read(RING)!.document.entrances.map((e) => [e.destination, e.focus] as const));
+    let arrived = RING as string;
+    let settle: { from: { x: number; y: number; zoom: number }; to: { x: number; y: number }; t: number } | undefined;
     let resume: (() => void) | undefined;
     let frames = 0;
     yield* hold(() =>
@@ -130,6 +134,18 @@ boot((world, live) =>
         feel.tick(ms);
         monitor.refresh(Boolean(overview));
         const snap = navigation.snapshot();
+        if (!navigation.transitioning && snap.active !== arrived) {
+          arrived = snap.active;
+          const to = focusOf.get(arrived);
+          settle = to && { from: { ...live.camera.read() }, to, t: 0 };
+        }
+        if (settle && !navigation.transitioning) {
+          settle.t = Math.min(1, settle.t + ms / 380);
+          const k = settle.t * settle.t * (3 - 2 * settle.t);
+          const { from, to } = settle;
+          live.camera.write({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, zoom: from.zoom });
+          if (settle.t >= 1) settle = undefined;
+        } else settle = undefined;
         hud.refresh(snap.active, snap.visits.length > 0);
         document.body.dataset.place = snap.active;
         if (!navigation.transitioning && resume) {
@@ -143,7 +159,7 @@ boot((world, live) =>
     // ---- proof hooks (headless runs): facts only, no back doors into the engine
     const w = window as unknown as Record<string, unknown>;
     w.__troy3 = {
-      nav: () => navigation.snapshot(),
+      nav: () => ({ ...navigation.snapshot(), transition: navigation.transitioning }),
       facts: () => ({ ring: ring.facts(), forge: forge.facts(), vault: vault.facts(), frames, feelings: feel.log() }),
       screen: (place: keyof typeof places, id: string) => {
         const p = places[place];
@@ -158,6 +174,17 @@ boot((world, live) =>
       },
       worldToScreen: (x: number, y: number) => projectLens(live.camera.read(), live.camera.viewport(), { x, y }),
       lens: () => live.camera.read(),
+      failSeat: () => {
+        const m = ring.projection.committed.poses.find((q) => q.id === "st-fail")?.matrix;
+        return m && projectLens(live.camera.read(), live.camera.viewport(), { x: m.tx, y: m.ty });
+      },
+      door: (id: string) => {
+        const e = execution.read(RING)!.document.entrances.find((x) => x.object === id);
+        const node = ring.object(id);
+        if (!e || !node) return;
+        const g = node.toGlobal(e.point);
+        return { x: g.x, y: g.y };
+      },
       overview: () => overview?.snapshot(),
     };
     yield* Effect.addFinalizer(() => Effect.sync(() => delete w.__troy3));
