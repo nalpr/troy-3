@@ -191,7 +191,7 @@ export const makeForge = Effect.fn("Troy3.forge")(function* (ctx: Ctx) {
     });
     if (kind === "foreground") {
       fg = view;
-      for (const id of ["de", "cudivi", "carrier"]) {
+      for (const id of ["de", "cudivi"]) {
         const node = view.items.get(id)!;
         unbind.push(
           live.space.bindProjectedGrab(node, () => {

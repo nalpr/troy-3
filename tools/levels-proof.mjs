@@ -39,11 +39,14 @@ async function enter(p, place) {
     await p.mouse.move(where.x, where.y);
     await p.mouse.wheel(0, inView ? -120 : 240); await w(80);
   }
+  console.log("    enter failed", place, JSON.stringify(await T(p, "doorOf", place)), JSON.stringify(await T(p, "lens")));
   return T(p, "nav");
 }
 async function home(p) {
   for (let i = 0; i < 4 && (await T(p, "nav")).active !== "ring"; i++) {
-    await p.click("button.back"); for (let k = 0; k < 20 && (await T(p, "nav")).transition; k++) await w(150); await w(400);
+    if (await p.evaluate(() => document.querySelector("button.back").hidden)) { const v = p.viewportSize(); await p.mouse.move(v.width / 2, v.height / 2); await p.mouse.wheel(0, 600); await w(600); continue; }
+    try { await p.click("button.back", { timeout: 3000 }); } catch { console.log("    back click failed", JSON.stringify(await T(p, "nav")).slice(0, 300)); await p.screenshot({ path: "/tmp/dbg-back.png" }); continue; }
+    for (let k = 0; k < 20 && (await T(p, "nav")).transition; k++) await w(150); await w(400);
   }
 }
 async function begin(p, i, place) {
@@ -153,7 +156,7 @@ async function run(tag, ctx) {
   check(g0.level === 0 && g0.ghost, "fresh start: level 1 with its ghost hint", g0);
   await p.screenshot({ path: `${out}/${tag}-L1-tutorial.png` });
   for (const [i, [id, place]] of plan.entries()) {
-    if (only && !only.includes(id)) continue;
+    if (only && !only.includes(id) && plan.findIndex(([x]) => only.includes(x)) < i) continue;
     await begin(p, i, place);
     const g = await G(p);
     if (g.id !== id) { check(false, `${id} reachable`, g); continue; }

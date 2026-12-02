@@ -131,7 +131,7 @@ export const levels: readonly Level[] = [
       { kind: "drag", from: { id: "de" }, to: { point: { x: 40, y: 190 } } },
       { kind: "tap", at: { id: "carrier" } },
     ],
-    advice: { collision: "⊘ something is in the lane · move it off the line" },
+    advice: { collision: "⊘ something is in the lane · move it off the line", proposal: "⊘ no drop may overlap · find open floor" },
   },
   {
     id: "slalom",
@@ -147,7 +147,7 @@ export const levels: readonly Level[] = [
       { kind: "drag", from: { id: "de" }, to: { point: { x: -90, y: 190 } } },
       { kind: "tap", at: { id: "carrier" } },
     ],
-    advice: { collision: "⊘ the lane must be empty · and no drop may overlap" },
+    advice: { collision: "⊘ the lane must be empty · both off the line", proposal: "⊘ no drop may overlap · find open floor" },
   },
   {
     id: "want",
@@ -182,7 +182,7 @@ export const levels: readonly Level[] = [
       { kind: "drag", from: { id: "tidivi" }, to: { point: { x: 220, y: -40 } } },
       { kind: "button", button: "restore" },
     ],
-    advice: { document: "☠ forged docs never land · ⟲ your own ⎙", nothing: "⎙ first, then ⟲" },
+    advice: { area: "☠ DeDiVi forged it · refused whole · ⟲ your own ⎙", document: "⎙ first, then ⟲ your own" },
   },
   {
     id: "ritual",
