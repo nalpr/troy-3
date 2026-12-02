@@ -24,6 +24,7 @@ import {
   type InspectionTarget,
   type WorldScene,
 } from "../engine";
+import { inTruth, truthEdit } from "../game/rules";
 import { Projection, type View } from "../kit/projection";
 import { base, neon } from "../style/tokens";
 import { floor, frame, glyph } from "./draw";
@@ -58,7 +59,7 @@ export const makeVault = Effect.fn("Troy3.vault")(function* (ctx: Ctx) {
       return undefined;
     }
   })();
-  const counts = { saves: 0, restores: 0, refusedRestores: 0, cues: 0, refusedCues: 0, policyFlips: 0 };
+  const counts = { saves: 0, restores: 0, refusedRestores: 0, cues: 0, refusedCues: 0, policyFlips: 0, exactRestores: 0, arranged: 0 };
   const unbind: (() => void)[] = [];
   yield* Effect.addFinalizer(() => Effect.sync(() => unbind.splice(0).forEach((f) => f())));
   const item = (id: string) => fg?.items.get(id);
@@ -104,6 +105,17 @@ export const makeVault = Effect.fn("Troy3.vault")(function* (ctx: Ctx) {
     ),
   });
 
+  /** ⟳ truth: three relics inside are lined up by the engine's `arrange` (persisted edges) */
+  const lineUp = () => {
+    const edit = truthEdit(projection.committed, relics.map((r) => r.id));
+    if (!edit) return;
+    const refused = projection.apply([edit]);
+    if (refused) return refuse("dedivi", refused);
+    counts.arranged++;
+    for (const r of relics) if (inTruth(projection.committed, r.id)) feel.show(item(r.id), "yes");
+    sound.play({ midi: 76, durationMs: 220, at: O });
+    sound.play({ midi: 83, durationMs: 420, at: O });
+  };
   const refuse = (who: DivId, r: WorldRejected) => feel.show(item(who), "no", div(who).name, `${r.reason}${r.detail ? ` ${r.detail}` : ""}`);
   const actions = {
     save() {
@@ -121,6 +133,7 @@ export const makeVault = Effect.fn("Troy3.vault")(function* (ctx: Ctx) {
     },
     restore(text = saved, who: DivId = "tidivi") {
       if (!text) return refuse(who, new WorldRejected({ world: VAULT, reason: "document", detail: "nothing saved" }));
+      const before = execution.export(VAULT);
       const prepared = execution.prepareRestore(VAULT, text);
       const done = prepared instanceof WorldRejected ? prepared : execution.commit(prepared);
       if (done instanceof WorldRejected) {
@@ -130,6 +143,7 @@ export const makeVault = Effect.fn("Troy3.vault")(function* (ctx: Ctx) {
         return;
       }
       counts.restores++;
+      if (before !== text && execution.export(VAULT) === text) counts.exactRestores++;
       for (const r of relics) feel.show(item(r.id), "sing");
       sound.play({ midi: 76, durationMs: 300, at: O });
     },
@@ -201,7 +215,10 @@ export const makeVault = Effect.fn("Troy3.vault")(function* (ctx: Ctx) {
             let open = true;
             return projection.grab((_b, edit) => [{ kind: "move", id, edit }], {
               ended: () => open && ((open = false), holding--),
-              committed: () => open && ((open = false), holding--),
+              committed: () => {
+                if (open) ((open = false), holding--);
+                lineUp();
+              },
               refused: (r) => refuse(id as DivId, r),
             });
           }),
@@ -239,7 +256,7 @@ export const makeVault = Effect.fn("Troy3.vault")(function* (ctx: Ctx) {
       }
     },
   };
-  const place: Place & { actions: typeof actions; targets: typeof targets; leave: () => void } = {
+  const place: Place & { actions: typeof actions; targets: typeof targets; leave: () => void; reset: () => void } = {
     id: VAULT,
     scene,
     projection,
@@ -247,6 +264,9 @@ export const makeVault = Effect.fn("Troy3.vault")(function* (ctx: Ctx) {
     actions,
     targets,
     leave: () => {
+      ritual.send("STOP");
+    },
+    reset: () => {
       ritual.send("STOP");
     },
     facts: () => {

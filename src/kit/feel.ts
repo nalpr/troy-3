@@ -18,6 +18,7 @@ export function makeFeel() {
   let sayUntil = 0;
   let clock = 0;
   const log: { at: number; kind: Kind; who: string; why?: string }[] = [];
+  const listeners = new Set<(kind: Kind, why?: string) => void>();
   const glyph: Record<string, string> = {
     relationship: "⛓", collision: "⊘", area: "▦", document: "☠", stale: "⌛", gesture: "✋", path: "〰", identity: "◌", proposal: "∅", backend: "⚠",
   };
@@ -25,6 +26,7 @@ export function makeFeel() {
     /** a character feels something; `why` is the engine reason (shown for refusals) */
     show(node: Container | undefined, kind: Kind, who = "", why?: string) {
       log.push({ at: clock, kind, who, why });
+      for (const l of listeners) l(kind, why);
       if (log.length > 60) log.shift();
       if (why && kind === "no") {
         const head = why.split(/[ :]/)[0]!;
@@ -72,6 +74,11 @@ export function makeFeel() {
       }
     },
     active: () => live.size,
+    /** the game's coach hears every feeling (refusal reasons pick its advice) */
+    listen(l: (kind: Kind, why?: string) => void) {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
     log: () => log.slice(),
     dispose: () => say.remove(),
   };

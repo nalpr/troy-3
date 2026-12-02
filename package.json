@@ -6,9 +6,9 @@
     "build": "bun ./tools/build.ts",
     "catalog": "bun ./tools/catalog.ts",
     "dev": "bun ./tools/build.ts && python3 -m http.server -d docs 3700",
-    "proof": "bun ./tools/build.ts && node tools/proof.mjs",
+    "proof": "bun ./tools/build.ts && node tools/proof.mjs && node tools/levels-proof.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "bun test ./src/world",
+    "test": "bun test ./src",
     "verify:final-beast": "bun ./tools/verify-final-beast.ts",
     "verify:catalog": "bun ./tools/catalog.ts --check",
     "verify": "bun run typecheck && bun run test && bun run verify:catalog && bun run build && bun run verify:final-beast"

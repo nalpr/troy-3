@@ -2,15 +2,15 @@
  "engine": "nalpr/final-beast@9023e16",
  "totals": {
   "exports": 280,
-  "used": 51,
+  "used": 56,
   "partly": 4,
-  "unused": 225
+  "unused": 220
  },
  "values": {
   "exports": 140,
-  "used": 32,
+  "used": 37,
   "partly": 2,
-  "unused": 106
+  "unused": 101
  },
  "demos": {
   "exports": 72,
@@ -39,7 +39,7 @@
      "uses": [
       {
        "file": "src/world/model.ts",
-       "line": 159
+       "line": 172
       }
      ],
      "status": "used"
@@ -65,16 +65,42 @@
      "kind": "function",
      "line": 28,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/game/levels.ts",
+       "line": 157
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 163
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 207
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 55
+      }
+     ],
+     "status": "used"
     },
     {
      "name": "evaluateArea",
      "kind": "function",
      "line": 47,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/game/levels.ts",
+       "line": 70
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 157
+      }
+     ],
+     "status": "used"
     },
     {
      "name": "evaluateMembers",
@@ -84,7 +110,7 @@
      "uses": [
       {
        "file": "src/world/vault.ts",
-       "line": 149
+       "line": 163
       }
      ],
      "status": "used"
@@ -197,11 +223,11 @@
      "uses": [
       {
        "file": "src/world/ring.ts",
-       "line": 75
+       "line": 71
       },
       {
        "file": "src/world/vault.ts",
-       "line": 72
+       "line": 73
       }
      ],
      "status": "used"
@@ -214,11 +240,11 @@
      "uses": [
       {
        "file": "src/world/ring.ts",
-       "line": 73
+       "line": 69
       },
       {
        "file": "src/world/vault.ts",
-       "line": 70
+       "line": 71
       }
      ],
      "status": "used"
@@ -231,11 +257,11 @@
      "uses": [
       {
        "file": "src/world/ring.ts",
-       "line": 89
+       "line": 85
       },
       {
        "file": "src/world/vault.ts",
-       "line": 73
+       "line": 74
       }
      ],
      "status": "used"
@@ -649,7 +675,7 @@
      "uses": [
       {
        "file": "src/kit/projection.ts",
-       "line": 105
+       "line": 107
       }
      ],
      "status": "partly"
@@ -757,7 +783,7 @@
      "members": [
       {
        "name": "count",
-       "used": false
+       "used": true
       },
       {
        "name": "snapshotEdges",
@@ -1713,12 +1739,24 @@
      "members": [],
      "uses": [
       {
-       "file": "src/world/main.ts",
-       "line": 157
+       "file": "src/game/game.ts",
+       "line": 87
       },
       {
        "file": "src/world/main.ts",
-       "line": 159
+       "line": 213
+      },
+      {
+       "file": "src/world/main.ts",
+       "line": 217
+      },
+      {
+       "file": "src/world/main.ts",
+       "line": 219
+      },
+      {
+       "file": "src/world/main.ts",
+       "line": 223
       }
      ],
      "status": "used"
@@ -1728,8 +1766,13 @@
      "kind": "function",
      "line": 14,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/game/game.ts",
+       "line": 164
+      }
+     ],
+     "status": "used"
     },
     {
      "name": "lensAt",
@@ -1975,7 +2018,7 @@
      "uses": [
       {
        "file": "src/world/main.ts",
-       "line": 35
+       "line": 38
       }
      ],
      "status": "used"
@@ -1986,6 +2029,10 @@
      "line": 42,
      "members": [],
      "uses": [
+      {
+       "file": "src/game/game.ts",
+       "line": 37
+      },
       {
        "file": "src/world/place.ts",
        "line": 12
@@ -2001,7 +2048,7 @@
      "uses": [
       {
        "file": "src/world/main.ts",
-       "line": 35
+       "line": 38
       }
      ],
      "status": "used"
@@ -2082,7 +2129,7 @@
      "uses": [
       {
        "file": "src/world/main.ts",
-       "line": 79
+       "line": 84
       }
      ],
      "status": "used"
@@ -2117,7 +2164,7 @@
      "uses": [
       {
        "file": "src/world/main.ts",
-       "line": 78
+       "line": 83
       }
      ],
      "status": "used"
@@ -2160,7 +2207,7 @@
      "uses": [
       {
        "file": "src/world/vault.ts",
-       "line": 214
+       "line": 231
       }
      ],
      "status": "used"
@@ -2267,7 +2314,7 @@
       },
       {
        "file": "src/world/ring.ts",
-       "line": 109
+       "line": 105
       }
      ],
      "status": "used"
@@ -2324,15 +2371,23 @@
       },
       {
        "file": "src/world/model.ts",
-       "line": 67
+       "line": 72
       },
       {
        "file": "src/world/model.ts",
-       "line": 68
+       "line": 73
       },
       {
        "file": "src/world/model.ts",
-       "line": 71
+       "line": 76
+      },
+      {
+       "file": "src/world/ring.ts",
+       "line": 150
+      },
+      {
+       "file": "src/world/ring.ts",
+       "line": 151
       },
       {
        "file": "src/world/ring.ts",
@@ -2340,15 +2395,7 @@
       },
       {
        "file": "src/world/ring.ts",
-       "line": 155
-      },
-      {
-       "file": "src/world/ring.ts",
-       "line": 158
-      },
-      {
-       "file": "src/world/ring.ts",
-       "line": 192
+       "line": 188
       }
      ],
      "status": "used"
@@ -2392,8 +2439,20 @@
      "members": [],
      "uses": [
       {
+       "file": "src/game/game.ts",
+       "line": 92
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 97
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 98
+      },
+      {
        "file": "src/world/ring.ts",
-       "line": 189
+       "line": 185
       }
      ],
      "status": "used"
@@ -2405,8 +2464,12 @@
      "members": [],
      "uses": [
       {
+       "file": "src/game/levels.ts",
+       "line": 90
+      },
+      {
        "file": "src/world/ring.ts",
-       "line": 191
+       "line": 187
       }
      ],
      "status": "used"
@@ -2423,11 +2486,11 @@
       },
       {
        "file": "src/world/model.ts",
-       "line": 67
+       "line": 72
       },
       {
        "file": "src/world/ring.ts",
-       "line": 153
+       "line": 149
       }
      ],
      "status": "used"
@@ -2643,7 +2706,7 @@
       },
       {
        "name": "edit",
-       "used": false
+       "used": true
       },
       {
        "name": "begin",
@@ -3020,6 +3083,14 @@
      "members": [],
      "uses": [
       {
+       "file": "src/game/progress.ts",
+       "line": 14
+      },
+      {
+       "file": "src/game/progress.ts",
+       "line": 45
+      },
+      {
        "file": "src/world/model.ts",
        "line": 26
       }
@@ -3034,7 +3105,7 @@
      "uses": [
       {
        "file": "src/kit/projection.ts",
-       "line": 78
+       "line": 80
       }
      ],
      "status": "used"
@@ -3104,16 +3175,26 @@
      "kind": "function",
      "line": 30,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/game/game.ts",
+       "line": 163
+      }
+     ],
+     "status": "used"
     },
     {
      "name": "chooseSnap",
      "kind": "function",
      "line": 46,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/game/game.ts",
+       "line": 165
+      }
+     ],
+     "status": "used"
     },
     {
      "name": "openSpatialTool",
@@ -3358,7 +3439,7 @@
      "uses": [
       {
        "file": "src/kit/projection.ts",
-       "line": 114
+       "line": 116
       }
      ],
      "status": "used"
@@ -3527,8 +3608,12 @@
      "members": [],
      "uses": [
       {
+       "file": "src/game/levels.ts",
+       "line": 192
+      },
+      {
        "file": "src/world/vault.ts",
-       "line": 68
+       "line": 69
       }
      ],
      "status": "used"
@@ -3576,12 +3661,24 @@
      "members": [],
      "uses": [
       {
-       "file": "src/kit/projection.ts",
-       "line": 92
+       "file": "src/game/levels.ts",
+       "line": 78
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 24
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 60
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 105
+       "line": 94
+      },
+      {
+       "file": "src/kit/projection.ts",
+       "line": 107
       }
      ],
      "status": "used"
@@ -3592,6 +3689,42 @@
      "line": 58,
      "members": [],
      "uses": [
+      {
+       "file": "src/game/game.ts",
+       "line": 88
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 37
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 66
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 69
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 17
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 30
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 53
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 57
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 60
+      },
       {
        "file": "src/kit/projection.ts",
        "line": 26
@@ -3610,19 +3743,19 @@
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 105
+       "line": 107
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 108
-      },
-      {
-       "file": "src/kit/projection.ts",
-       "line": 109
+       "line": 110
       },
       {
        "file": "src/kit/projection.ts",
        "line": 111
+      },
+      {
+       "file": "src/kit/projection.ts",
+       "line": 113
       },
       {
        "file": "src/world/forge.ts",
@@ -3633,20 +3766,16 @@
        "line": 157
       },
       {
-       "file": "src/world/ring.ts",
-       "line": 41
+       "file": "src/world/vault.ts",
+       "line": 66
       },
       {
        "file": "src/world/vault.ts",
-       "line": 65
+       "line": 161
       },
       {
        "file": "src/world/vault.ts",
-       "line": 147
-      },
-      {
-       "file": "src/world/vault.ts",
-       "line": 214
+       "line": 231
       }
      ],
      "status": "used"
@@ -3658,44 +3787,84 @@
      "members": [],
      "uses": [
       {
+       "file": "src/game/game.ts",
+       "line": 90
+      },
+      {
+       "file": "src/game/game.ts",
+       "line": 91
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 67
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 70
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 78
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 162
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 197
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 33
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 39
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 46
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 54
+      },
+      {
+       "file": "src/game/rules.ts",
+       "line": 65
+      },
+      {
        "file": "src/world/forge.ts",
        "line": 81
       },
       {
-       "file": "src/world/ring.ts",
-       "line": 70
+       "file": "src/world/main.ts",
+       "line": 216
       },
       {
        "file": "src/world/ring.ts",
-       "line": 117
+       "line": 66
       },
       {
        "file": "src/world/ring.ts",
-       "line": 141
+       "line": 113
       },
       {
        "file": "src/world/ring.ts",
-       "line": 211
+       "line": 137
       },
       {
        "file": "src/world/ring.ts",
-       "line": 212
-      },
-      {
-       "file": "src/world/ring.ts",
-       "line": 224
-      },
-      {
-       "file": "src/world/ring.ts",
-       "line": 272
+       "line": 261
       },
       {
        "file": "src/world/vault.ts",
-       "line": 65
+       "line": 66
       },
       {
        "file": "src/world/vault.ts",
-       "line": 215
+       "line": 232
       }
      ],
      "status": "used"
@@ -3743,20 +3912,28 @@
      "members": [],
      "uses": [
       {
-       "file": "src/world/model.ts",
-       "line": 64
+       "file": "src/game/levels.ts",
+       "line": 54
+      },
+      {
+       "file": "src/game/progress.ts",
+       "line": 13
       },
       {
        "file": "src/world/model.ts",
-       "line": 115
+       "line": 68
       },
       {
        "file": "src/world/model.ts",
-       "line": 195
+       "line": 124
       },
       {
        "file": "src/world/model.ts",
-       "line": 206
+       "line": 208
+      },
+      {
+       "file": "src/world/model.ts",
+       "line": 219
       }
      ],
      "status": "used"
@@ -3801,8 +3978,32 @@
      "members": [],
      "uses": [
       {
-       "file": "src/kit/projection.ts",
-       "line": 92
+       "file": "src/game/game.ts",
+       "line": 76
+      },
+      {
+       "file": "src/game/game.ts",
+       "line": 77
+      },
+      {
+       "file": "src/game/progress.ts",
+       "line": 24
+      },
+      {
+       "file": "src/game/progress.ts",
+       "line": 26
+      },
+      {
+       "file": "src/game/progress.ts",
+       "line": 31
+      },
+      {
+       "file": "src/game/progress.ts",
+       "line": 35
+      },
+      {
+       "file": "src/game/progress.ts",
+       "line": 37
       },
       {
        "file": "src/kit/projection.ts",
@@ -3814,7 +4015,7 @@
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 105
+       "line": 98
       },
       {
        "file": "src/kit/projection.ts",
@@ -3822,43 +4023,47 @@
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 111
+       "line": 109
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 116
+       "line": 113
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 117
+       "line": 118
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 128
+       "line": 119
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 131
+       "line": 130
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 132
+       "line": 133
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 141
+       "line": 134
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 155
+       "line": 143
       },
       {
        "file": "src/kit/projection.ts",
-       "line": 156
+       "line": 157
       },
       {
        "file": "src/kit/projection.ts",
        "line": 158
+      },
+      {
+       "file": "src/kit/projection.ts",
+       "line": 160
       },
       {
        "file": "src/world/forge.ts",
@@ -3874,31 +4079,27 @@
       },
       {
        "file": "src/world/main.ts",
-       "line": 32
+       "line": 35
       },
       {
        "file": "src/world/ring.ts",
-       "line": 190
+       "line": 186
       },
       {
        "file": "src/world/ring.ts",
-       "line": 192
+       "line": 188
       },
       {
        "file": "src/world/vault.ts",
-       "line": 69
+       "line": 70
       },
       {
        "file": "src/world/vault.ts",
-       "line": 95
+       "line": 96
       },
       {
        "file": "src/world/vault.ts",
-       "line": 107
-      },
-      {
-       "file": "src/world/vault.ts",
-       "line": 111
+       "line": 119
       },
       {
        "file": "src/world/vault.ts",
@@ -3906,15 +4107,19 @@
       },
       {
        "file": "src/world/vault.ts",
-       "line": 125
+       "line": 135
       },
       {
        "file": "src/world/vault.ts",
-       "line": 126
+       "line": 138
       },
       {
        "file": "src/world/vault.ts",
-       "line": 137
+       "line": 139
+      },
+      {
+       "file": "src/world/vault.ts",
+       "line": 151
       }
      ],
      "status": "used"
@@ -3942,16 +4147,20 @@
      "members": [],
      "uses": [
       {
-       "file": "src/world/model.ts",
-       "line": 74
+       "file": "src/game/progress.ts",
+       "line": 14
       },
       {
        "file": "src/world/model.ts",
-       "line": 117
+       "line": 79
       },
       {
        "file": "src/world/model.ts",
-       "line": 197
+       "line": 128
+      },
+      {
+       "file": "src/world/model.ts",
+       "line": 210
       }
      ],
      "status": "used"
@@ -3986,7 +4195,7 @@
      "uses": [
       {
        "file": "src/kit/projection.ts",
-       "line": 116
+       "line": 118
       }
      ],
      "status": "used"
@@ -4031,12 +4240,28 @@
      ],
      "uses": [
       {
+       "file": "src/game/game.ts",
+       "line": 34
+      },
+      {
+       "file": "src/game/levels.ts",
+       "line": 174
+      },
+      {
+       "file": "src/game/progress.ts",
+       "line": 17
+      },
+      {
+       "file": "src/game/progress.ts",
+       "line": 23
+      },
+      {
        "file": "src/kit/projection.ts",
        "line": 31
       },
       {
        "file": "src/world/main.ts",
-       "line": 31
+       "line": 34
       },
       {
        "file": "src/world/place.ts",
@@ -4099,11 +4324,11 @@
       },
       {
        "file": "src/world/ring.ts",
-       "line": 232
+       "line": 221
       },
       {
        "file": "src/world/vault.ts",
-       "line": 217
+       "line": 234
       }
      ],
      "status": "used"
@@ -4140,11 +4365,11 @@
      "uses": [
       {
        "file": "src/world/main.ts",
-       "line": 56
+       "line": 59
       },
       {
        "file": "src/world/main.ts",
-       "line": 67
+       "line": 70
       }
      ],
      "status": "used"
@@ -4234,7 +4459,7 @@
      "uses": [
       {
        "file": "src/world/main.ts",
-       "line": 48
+       "line": 51
       }
      ],
      "status": "partly"
@@ -4342,6 +4567,10 @@
      ],
      "uses": [
       {
+       "file": "src/game/game.ts",
+       "line": 33
+      },
+      {
        "file": "src/kit/boot.ts",
        "line": 12
       },
@@ -4435,7 +4664,7 @@
      "uses": [
       {
        "file": "src/world/main.ts",
-       "line": 69
+       "line": 72
       }
      ],
      "status": "used"

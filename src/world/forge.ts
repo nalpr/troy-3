@@ -158,7 +158,7 @@ export const makeForge = Effect.fn("Troy3.forge")(function* (ctx: Ctx) {
     if (!queries) return;
     const scene = queries.scene(colliders, view);
     if (scene instanceof Error) return new WorldRejected({ world: FORGE, reason: "proposal", detail: `collision ${scene.reason}` });
-    for (const id of ["carrier", "print", "de"]) {
+    for (const id of ["carrier", "print", "de", "cudivi"]) {
       const contacts = scene.overlaps(id);
       if (contacts instanceof Error) continue;
       const hit = contacts.find((c) => c.kind === "penetration" && !(["carrier", "print"].includes(c.a) && ["carrier", "print"].includes(c.b)));
@@ -191,14 +191,14 @@ export const makeForge = Effect.fn("Troy3.forge")(function* (ctx: Ctx) {
     });
     if (kind === "foreground") {
       fg = view;
-      for (const id of ["de", "carrier"]) {
+      for (const id of ["de", "cudivi", "carrier"]) {
         const node = view.items.get(id)!;
         unbind.push(
           live.space.bindProjectedGrab(node, () => {
             end(true); // checkpoint a running carry so the grab starts from the World as it is
             return projection.grab((_b, edit) => [{ kind: "move", id, edit }], {
               check: overlapping,
-              refused: (r) => feel.show(item(id), "no", id === "de" ? "De" : "ODiVi", `${r.reason}${r.detail ? ` ${r.detail}` : ""}`),
+              refused: (r) => feel.show(item(id), "no", id === "de" ? "De" : id === "cudivi" ? "cudivi" : "ODiVi", `${r.reason}${r.detail ? ` ${r.detail}` : ""}`),
             });
           }),
         );
@@ -214,7 +214,7 @@ export const makeForge = Effect.fn("Troy3.forge")(function* (ctx: Ctx) {
     tick: step,
     tap: (at) => {
       ctx.sound.unlock();
-      for (const id of ["carrier", "print", "shelf", "de"]) {
+      for (const id of ["carrier", "print", "shelf", "de", "cudivi"]) {
         const p = point(id);
         if (Math.hypot(p.x - at.x, p.y - at.y) > 52) continue;
         if (id === "carrier" || id === "print") carry();
@@ -226,12 +226,16 @@ export const makeForge = Effect.fn("Troy3.forge")(function* (ctx: Ctx) {
       }
     },
   };
-  const place: Place & { leave: () => void; carry: () => void } = {
+  const place: Place & { leave: () => void; carry: () => void; reset: () => void } = {
     id: FORGE,
     scene,
     projection,
     object: item,
     leave: () => end(true),
+    reset: () => {
+      end(false);
+      stack = 0;
+    },
     carry,
     facts: () => ({
       revision: projection.committed.revision,

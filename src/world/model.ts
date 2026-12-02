@@ -61,7 +61,12 @@ function faces(spec: PathSpec) {
   });
 }
 
-export function ringDocument(): WorldDocument {
+export const stationOf = (id: DivId) => stationId(divs.find((d) => d.id === id)!.step);
+export type RingSetup = Readonly<{ loose?: readonly Readonly<{ id: DivId; x: number; y: number }>[]; deSeated?: boolean }>;
+
+/** The ring as a level wants it: some divs loose (holes in the music), De seated or not. */
+export function ringDocument(setup: RingSetup = {}): WorldDocument {
+  const loose = new Map((setup.loose ?? []).map((l) => [l.id, l] as const));
   const [a, b] = faces(ringSpec) as [{ x: number; y: number }, { x: number; y: number }];
   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   const metric = makePath(ringSpec) as Exclude<ReturnType<typeof makePath>, PathRejected>;
@@ -75,11 +80,11 @@ export function ringDocument(): WorldDocument {
     nodes: [
       node("loop", "loop", 0, 0),
       ...seated.map((id) => {
-        const p = pos(divs.find((d) => d.id === id)!.step);
+        const p = loose.get(id) ?? pos(divs.find((d) => d.id === id)!.step);
         return node(id, "div", p.x, p.y);
       }),
       node("dedivi", "lock", mid.x, mid.y),
-      node("de", "div", DE_START.x, DE_START.y),
+      setup.deSeated ? node("de", "div", pos("fail").x, pos("fail").y) : node("de", "div", DE_START.x, DE_START.y),
     ],
     paths: [
       {
@@ -92,7 +97,8 @@ export function ringDocument(): WorldDocument {
       },
     ],
     edges: [
-      ...seated.map((id) => ({ kind: "attachment" as const, a: at(id), b: at(stationId(divs.find((d) => d.id === id)!.step), "loop") })),
+      ...seated.filter((id) => !loose.has(id)).map((id) => ({ kind: "attachment" as const, a: at(id), b: at(stationOf(id), "loop") })),
+      ...(setup.deSeated ? [{ kind: "attachment" as const, a: at("de"), b: at(DE_SEAT, "loop") }] : []),
       // the Evil Tutor: ONE rigid body, TWO joints. An arc reshape that changes their gap is refused.
       { kind: "attachment" as const, a: at("dedivi", "dedivi", { x: a.x - mid.x, y: a.y - mid.y }), b: at("face-0", "loop") },
       { kind: "attachment" as const, a: at("dedivi", "dedivi", { x: b.x - mid.x, y: b.y - mid.y }), b: at("face-1", "loop") },
@@ -112,13 +118,19 @@ export const SHELF = { x: 330, y: 40 } as const;
 export const DE_POST = { x: 40, y: 40 } as const;
 export const SPEED = 300;
 
-export function forgeDocument(): WorldDocument {
+export const CU_PARK = { x: -250, y: -170 } as const;
+export type ForgeSetup = Readonly<{ de?: Readonly<{ x: number; y: number }>; cudivi?: Readonly<{ x: number; y: number }> }>;
+/** The forge as a level wants it: where De and cudivi stand (in the lane = in the way). */
+export function forgeDocument(setup: ForgeSetup = {}): WorldDocument {
+  const de = setup.de ?? DE_POST;
+  const cu = setup.cudivi ?? CU_PARK;
   return {
     ...emptyWorld(FORGE),
     nodes: [
       node("carrier", "odivi-carrier", CARRIER_START.x, CARRIER_START.y),
       node("print", "print", CARRIER_START.x, CARRIER_START.y - 58),
-      node("de", "de", DE_POST.x, DE_POST.y),
+      node("de", "de", de.x, de.y),
+      node("cudivi", "cudivi", cu.x, cu.y),
       node("shelf", "odivi", SHELF.x, SHELF.y),
       node("pillar", "pillar", 40, -170),
     ],
@@ -140,6 +152,7 @@ export const forgeColliders = {
     body("carrier", 44),
     body("print", 22),
     body("de", 46),
+    body("cudivi", 46),
     { ...wall("shelf", 0, 0, 46, 80), space: { kind: "node", node: "shelf" } },
     { ...wall("pillar", 0, 0, 34, 70), space: { kind: "node", node: "pillar" } },
     wall("wall-n", 0, -ARENA.h / 2 - 10, ARENA.w / 2 + 20, 10),

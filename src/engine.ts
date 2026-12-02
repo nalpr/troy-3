@@ -18,7 +18,7 @@ export type { DriverEdit } from "../vendor/final-beast/src/constraints";
 // paths
 export { makePath, movePathControl, pathControlPoint, PathRejected, type PathSpec } from "../vendor/final-beast/src/path-geometry";
 // Areas
-export { evaluateMembers, type Area } from "../vendor/final-beast/src/areas";
+export { areaContains, evaluateArea, evaluateMembers, type Area } from "../vendor/final-beast/src/areas";
 // simulation, motion, collision
 export { startSimulationSession, SimulationRejected, type SimulationSession } from "../vendor/final-beast/src/simulation";
 export { compileMotionSimulation, motionBinding, type MotionState, type MotionIntent } from "../vendor/final-beast/src/motion";
@@ -33,4 +33,5 @@ export { WorldNavigation, EntranceRejected, type WorldScene } from "../vendor/fi
 export { mountObservationPanel } from "../vendor/final-beast/src/observation-panel";
 export type { SecondaryObservation } from "../vendor/final-beast/src/observation-session";
 export type { InspectionTarget } from "../vendor/final-beast/src/observation";
-export { projectLens } from "../vendor/final-beast/src/lens";
+export { projectLens, unprojectLens } from "../vendor/final-beast/src/lens";
+export { chooseSnap, defineSnapRules } from "../vendor/final-beast/src/spatial-tool";

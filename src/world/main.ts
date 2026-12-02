@@ -6,6 +6,7 @@
  */
 import { Effect } from "effect";
 import {
+  constructionPoint,
   editWorld,
   EntranceRejected,
   makeNoteOutput,
@@ -25,10 +26,12 @@ import { sigil } from "./lore";
 import { FORGE, forgeDocument, RING, ringDocument, VAULT, vaultDocument } from "./model";
 import { makeRing } from "./ring";
 import { makeVault } from "./vault";
+import { makeGame } from "../game/game";
+import { makeProgress, progressDocument } from "../game/progress";
 
 boot((world, live) =>
   Effect.gen(function* () {
-    const execution = WorldExecution.open([ringDocument(), forgeDocument(), vaultDocument()]);
+    const execution = WorldExecution.open([ringDocument(), forgeDocument(), vaultDocument(), progressDocument()]);
     if (execution instanceof WorldRejected) return yield* execution;
     const feel = makeFeel();
     yield* Effect.addFinalizer(() => Effect.sync(feel.dispose));
@@ -69,7 +72,9 @@ boot((world, live) =>
     yield* editWorld(world, (space) => space.mount(() => navigation.root));
     const home = () => {
       const v = live.camera.viewport();
-      return { x: 0, y: 0, zoom: Math.min(1.3, Math.min(v.width, v.height) / 760) };
+      // fit the whole ring (horns + sigils ≈ 720 wide) below the level card
+      const zoom = Math.min(1.3, v.width / 740, (v.height - 150) / 760);
+      return { x: 0, y: -60 / zoom, zoom };
     };
     live.camera.write(home());
 
@@ -111,6 +116,40 @@ boot((world, live) =>
     hud.add({ glyph: "⏱", title: "ritual", place: VAULT, act: () => vault.actions.ritual(), cls: "ritual" });
     hud.add({ glyph: "⎆", title: "carry", place: FORGE, act: () => (sound.unlock(), forge.carry()), cls: "carry" });
 
+    // ---- the game: levels over the one World; progress is itself a World document
+    const progress = makeProgress(execution, (() => {
+      try {
+        return localStorage;
+      } catch {
+        return undefined;
+      }
+    })());
+    const lost = progress.load();
+    if (lost) console.info("progress refused, starting fresh:", lost.reason);
+    const doorOf = (place: string) => {
+      const e = execution.read(RING)!.document.entrances.find((x) => x.destination === place);
+      const node = e && ring.object(e.object);
+      if (!e || !node) return;
+      const g = node.toGlobal(e.point);
+      return { x: g.x, y: g.y };
+    };
+    const game = makeGame({
+      live,
+      execution,
+      progress,
+      feel,
+      sound,
+      counters: () => {
+        const f = forge.facts() as { delivered: number };
+        const v = vault.facts() as { exactRestores: number; refusedRestores: number; cues: number; refusedCues: number };
+        return { delivered: f.delivered, exactRestores: v.exactRestores, forgedRefused: v.refusedRestores, cuesLanded: v.cues, cuesRefused: v.refusedCues };
+      },
+      reset: (place) => (place === FORGE ? forge.reset() : place === VAULT ? vault.reset() : undefined),
+      active: () => navigation.snapshot().active,
+      door: doorOf,
+    });
+    yield* Effect.addFinalizer(() => Effect.sync(() => game.dispose()));
+
     // ---- the World's own input + clock drive everything
     // Arrival settles the entered place to its document focus (the handoff lands it where the door was).
     const focusOf = new Map(execution.read(RING)!.document.entrances.map((e) => [e.destination, e.focus] as const));
@@ -132,6 +171,7 @@ boot((world, live) =>
         frames++;
         navigation.tick(ms);
         feel.tick(ms);
+        game.tick(ms);
         monitor.refresh(Boolean(overview));
         const snap = navigation.snapshot();
         if (!navigation.transitioning && snap.active !== arrived) {
@@ -172,12 +212,19 @@ boot((world, live) =>
         const m = places[place].projection.committed.poses.find((q) => q.id === id)?.matrix;
         return m && projectLens(live.camera.read(), live.camera.viewport(), { x: m.tx, y: m.ty });
       },
+      anchor: (place: keyof typeof places, id: string) => {
+        const p = constructionPoint(places[place].projection.committed, id, { x: 0, y: 0 });
+        return p && projectLens(live.camera.read(), live.camera.viewport(), p);
+      },
       worldToScreen: (x: number, y: number) => projectLens(live.camera.read(), live.camera.viewport(), { x, y }),
       lens: () => live.camera.read(),
       failSeat: () => {
         const m = ring.projection.committed.poses.find((q) => q.id === "st-fail")?.matrix;
         return m && projectLens(live.camera.read(), live.camera.viewport(), { x: m.tx, y: m.ty });
       },
+      game: () => game.facts(),
+      start: (i: number) => game.start(i),
+      doorOf,
       door: (id: string) => {
         const e = execution.read(RING)!.document.entrances.find((x) => x.object === id);
         const node = ring.object(id);

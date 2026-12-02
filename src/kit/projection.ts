@@ -5,7 +5,7 @@
  * `SpatialWorld.bindProjectedGrab` (prepare → preview, commit, restore). This is the pattern the
  * engine's own Garden uses; it replaces Troy 2's hand-rolled motor/tap/gesture kit.
  */
-import { Container } from "pixi.js";
+import { Circle, Container } from "pixi.js";
 import {
   decomposeAffine,
   WorldRejected,
@@ -63,6 +63,8 @@ export class Projection {
       const item = this.look(node, kind);
       if (!item) continue;
       item.label = node.id;
+      // glyph art is eventMode "none"; the grab target is a generous finger-sized disc
+      item.hitArea ??= new Circle(0, 0, 46);
       items.set(node.id, item);
       body.addChild(item);
     }

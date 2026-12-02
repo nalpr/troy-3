@@ -26,6 +26,7 @@ import {
   type PathSpec,
   type WorldScene,
 } from "../engine";
+import { seatedAt, seatVerdict } from "../game/rules";
 import { Projection, type View } from "../kit/projection";
 import { base, neon } from "../style/tokens";
 import { floor, glyph } from "./draw";
@@ -38,11 +39,6 @@ const O = { x: 0, y: 0 };
 const horns = [0, 1, 2, 3] as const;
 const GUARDED = 0;
 
-function seatedAt(now: Construction) {
-  const by = new Map<string, string>();
-  for (const e of now.document.edges) if (e.kind === "attachment" && e.b.node.startsWith("st-")) by.set(e.b.node, e.a.node);
-  return by;
-}
 
 function look(node: { id: string; kind: string }) {
   if (node.kind !== "div" && node.kind !== "lock") return;
@@ -174,7 +170,7 @@ export const makeRing = Effect.fn("Troy3.ring")(function* (ctx: Ctx) {
       unbind.push(
         live.space.bindProjectedGrab(node, () =>
           projection.grab((_b, edit) => [{ kind: "move", id, edit }], {
-            committed: () => (id === "de" ? settle() : undefined),
+            committed: () => settle(id as DivId),
           }),
         ),
       );
@@ -204,28 +200,21 @@ export const makeRing = Effect.fn("Troy3.ring")(function* (ctx: Ctx) {
     });
   };
 
-  /** De was let go: touching is not belonging. Only the empty FAIL seat, and only by `attach`. */
-  const settle = () => {
-    const c = projection.committed;
-    if (seatedAt(c).get(DE_SEAT) === "de") return;
-    const de = constructionPoint(c, "de", O)!;
-    const seat = constructionPoint(c, DE_SEAT, O)!;
-    if (Math.hypot(de.x - seat.x, de.y - seat.y) <= 48) {
-      const refused = projection.apply([{ kind: "attach", a: { node: "de", scope: "de", point: O }, b: { node: DE_SEAT, scope: "loop", point: O } }]);
-      if (refused) feel.show(item("de"), "no", "De", refused.reason);
+  /** A loose div was let go: touching is not belonging. Only ITS OWN empty seat, and only by `attach`. */
+  const settle = (id: DivId) => {
+    const v = seatVerdict(projection.committed, id);
+    if (v.kind === "attach") {
+      const refused = projection.apply([v.edit]);
+      if (refused) feel.show(item(id), "no", div(id).name, refused.reason);
       else {
-        feel.show(item("de"), "yes");
-        sound.play({ midi: 60, durationMs: 500, at: seat });
+        feel.show(item(id), "yes");
+        sound.play({ midi: div(id).midi, durationMs: 500, at: point(v.station) });
       }
-      return;
-    }
-    for (const [id] of fg?.items ?? []) {
-      if (id === "de") continue;
-      const p = constructionPoint(c, id, O)!;
-      if (Math.hypot(de.x - p.x, de.y - p.y) < 90) {
-        feel.show(item("de"), "blush");
-        feel.show(item(id), "blush");
-      }
+    } else if (v.kind === "wrong-seat") {
+      feel.show(item(id), "no", div(id).name, `seat ${v.station.slice(3)} is ${div(v.owner as DivId).name}'s`);
+      sound.play({ midi: 37, durationMs: 300, at: point(id) });
+    } else if (v.kind === "touch") {
+      for (const o of [id, ...v.others]) feel.show(item(o), "blush", div(id).name, "touch");
     }
   };
 
