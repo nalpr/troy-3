@@ -1,0 +1,221 @@
+html,
+body,
+#world {
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #121819;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+
+#worlds-controls {
+  position: fixed;
+  inset: auto 14px 14px auto;
+  max-width: min(235px, calc(100% - 52px));
+  padding: 8px 10px;
+  border: 1px solid #566455;
+  border-radius: 8px;
+  background: #121819e6;
+  color: #c3d1bf;
+  font: 12px/1.45 monospace;
+  pointer-events: none;
+}
+
+#worlds-control-status {
+  margin: 0;
+}
+
+#worlds-make-entrance {
+  margin-top: 6px;
+  padding: 6px 9px;
+  border: 1px solid #efbc7c;
+  border-radius: 6px;
+  background: #243b33;
+  color: #ffe9a8;
+  font: inherit;
+  pointer-events: auto;
+}
+
+#worlds-make-entrance:disabled {
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+#garden-controls {
+  position: fixed;
+  inset: 14px auto auto 14px;
+  inline-size: min(220px, calc(100% - 52px));
+  padding: 8px 10px;
+  border: 1px solid #566455;
+  border-radius: 8px;
+  background: #121819e6;
+  color: #c3d1bf;
+  font: 12px/1.45 monospace;
+  pointer-events: none;
+}
+
+#garden-control-status {
+  margin: 0 0 6px;
+}
+
+#garden-controls button:not([hidden]) {
+  display: block;
+  inline-size: 100%;
+  margin-top: 4px;
+  padding: 5px 8px;
+  border: 1px solid #92dbc6;
+  border-radius: 6px;
+  background: #243b33;
+  color: #d7fff1;
+  font: inherit;
+  text-align: start;
+  pointer-events: auto;
+}
+
+#garden-controls button:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+#garden-controls textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 5rem;
+  margin-top: 0.3rem;
+  resize: vertical;
+  background: #121819;
+  color: #e7e0c2;
+  font: inherit;
+  pointer-events: auto;
+}
+
+#garden-controls summary {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@media (min-width: 521px) {
+  #garden-controls > details > .garden-tools-summary {
+    display: none;
+  }
+}
+
+#garden-instrument,
+#story-controls,
+#language-controls {
+  position: fixed;
+  inset: 14px 14px auto auto;
+  max-width: min(210px, calc(100% - 52px));
+  max-height: calc(100% - 52px);
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid #566455;
+  border-radius: 8px;
+  background: #121819ed;
+  color: #d7fff1;
+  font: 12px/1.45 monospace;
+}
+
+#garden-instrument summary {
+  cursor: pointer;
+}
+
+#garden-instrument button,
+#story-controls button,
+#language-controls button,
+.spatial-focus select {
+  margin: 2px;
+  padding: 4px 6px;
+  border: 1px solid #92dbc6;
+  border-radius: 5px;
+  background: #243b33;
+  color: inherit;
+  font: inherit;
+}
+
+#garden-instrument button:disabled,
+#story-controls button:disabled {
+  opacity: 0.45;
+}
+
+#story-controls strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+#story-controls button[aria-pressed="true"] {
+  background: #45616a;
+}
+
+@media (max-width: 650px) {
+  #story-controls {
+    inset: auto 14px 14px 14px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 520px) {
+  #garden-instrument {
+    inset: auto 14px 132px auto;
+    max-height: calc(100% - 168px);
+  }
+}
+
+.observation-panel {
+  position: fixed;
+  inset: auto auto 14px 14px;
+  width: min(274px, calc(100vw - 48px));
+  padding: 6px 9px;
+  border: 1px solid #6a8779;
+  border-radius: 8px;
+  color: #d7fff1;
+  font: 12px/1.4 monospace;
+}
+
+.observation-panel summary {
+  cursor: pointer;
+}
+
+.observation-panel summary,
+.observation-panel p {
+  background: #12221bf2;
+  border-radius: 4px;
+  padding-inline: 4px;
+}
+
+.observation-surface {
+  height: 152px;
+  margin-block: 5px;
+  outline: 1px solid #6a8779;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.observation-panel p {
+  margin: 4px 0;
+}
+
+.observation-panel button {
+  border: 1px solid #6a8779;
+  border-radius: 4px;
+  background: #243b33;
+  color: inherit;
+  font: inherit;
+}
+
+@media (max-width: 520px) {
+  .observation-panel {
+    bottom: 190px;
+    max-width: min(260px, calc(100vw - 48px));
+  }
+
+  body:has(#language-controls) .observation-panel {
+    bottom: 14px;
+  }
+}

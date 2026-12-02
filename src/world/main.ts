@@ -1,0 +1,165 @@
+/**
+ * TROY·3 — one World, three places. The headless WorldExecution holds three World documents
+ * (ring, forge, vault); final-beast WorldNavigation projects them through one camera with
+ * entrances anchored on live objects (TiDivi's eye → VAULT, DiViS's slot → FORGE).
+ * Zoom (wheel / pinch) into a door to enter; zoom out (or ↩) to Return to the exact view.
+ */
+import { Effect } from "effect";
+import {
+  editWorld,
+  EntranceRejected,
+  makeNoteOutput,
+  mountObservationPanel,
+  projectLens,
+  WorldExecution,
+  WorldNavigation,
+  WorldRejected,
+  type SecondaryObservation,
+} from "../engine";
+import { boot, hold } from "../kit/boot";
+import { makeFeel } from "../kit/feel";
+import { makeHud } from "../kit/hud";
+import { webAudioDevice } from "../engine";
+import { makeForge } from "./forge";
+import { sigil } from "./lore";
+import { FORGE, forgeDocument, RING, ringDocument, VAULT, vaultDocument } from "./model";
+import { makeRing } from "./ring";
+import { makeVault } from "./vault";
+
+boot((world, live) =>
+  Effect.gen(function* () {
+    const execution = WorldExecution.open([ringDocument(), forgeDocument(), vaultDocument()]);
+    if (execution instanceof WorldRejected) return yield* execution;
+    const feel = makeFeel();
+    yield* Effect.addFinalizer(() => Effect.sync(feel.dispose));
+    const sound = yield* makeNoteOutput(webAudioDevice(), () => {
+      const l = live.camera.read();
+      return { x: l.x, y: l.y };
+    });
+    const hud = makeHud(world, document.getElementById("world")!);
+    yield* Effect.addFinalizer(() => Effect.sync(hud.dispose));
+    const ctx = { live, execution, feel, sound, hud } as const;
+    const ring = yield* makeRing(ctx);
+    const forge = yield* makeForge(ctx);
+    const vault = yield* makeVault(ctx);
+    const places = { [RING]: ring, [FORGE]: forge, [VAULT]: vault } as const;
+
+    // ---- one navigation: home = RING; entrances come from the RING document
+    const navigation = new WorldNavigation(live.camera, ring.scene, [], [forge.scene, vault.scene]);
+    const fit = () => {
+      const v = live.camera.viewport();
+      return Math.min(1.1, v.width / 920, v.height / 700);
+    };
+    for (const e of execution.read(RING)!.document.entrances) {
+      const object = ring.object(e.object);
+      const destination = places[e.destination as keyof typeof places];
+      if (!object || !destination) return yield* new EntranceRejected({ reason: "missing-reference" });
+      const admitted = navigation.admitEntrance({
+        id: e.id,
+        label: e.destination === VAULT ? sigil.look : sigil.print,
+        source: ring.scene,
+        object,
+        point: e.point,
+        radius: e.radius,
+        apertureRadius: e.apertureRadius,
+        destination: { world: destination.scene, focus: e.focus, zoom: e.zoom * fit() },
+      });
+      if (admitted instanceof EntranceRejected) return yield* admitted;
+    }
+    yield* editWorld(world, (space) => space.mount(() => navigation.root));
+    const home = () => {
+      const v = live.camera.viewport();
+      return { x: 0, y: 0, zoom: Math.min(1.3, Math.min(v.width, v.height) / 760) };
+    };
+    live.camera.write(home());
+
+    // ---- Lenses: a read-only second Lens on the VAULT, preserved across visits
+    const { observations } = navigation;
+    let overview: SecondaryObservation | undefined;
+    const monitor = mountObservationPanel(live, { title: "◉", observation: () => overview, view: () => vault.projection.view("preview") });
+    yield* Effect.addFinalizer(() => Effect.sync(() => monitor.dispose()));
+    yield* hold(() => observations.bind(VAULT, { read: () => ({ ...vault.projection.current(), revision: vault.projection.committed.revision }), targets: vault.targets }));
+    yield* hold(() =>
+      observations.preserve<{ open: boolean }>(VAULT, {
+        capture: () => ({ open: monitor.isOpen() }),
+        leave: () => {
+          overview = undefined;
+          vault.leave();
+        },
+        restore: (saved) => {
+          overview = observations.secondary("vault-eye", { x: 0, y: 0, zoom: 0.24 });
+          monitor.setOpen(saved?.open ?? true);
+        },
+      }),
+    );
+    yield* hold(() => observations.preserve(FORGE, { capture: () => undefined, leave: () => forge.leave(), restore: () => {} }));
+    yield* hold(() => observations.preserve(RING, { capture: () => undefined, leave: () => ring.play(false), restore: () => ring.play(true) }));
+
+    // ---- chrome: ↩ Return, sound, and the vault's record buttons
+    const back = () => {
+      const top = navigation.snapshot().activeVisit;
+      if (!top || navigation.transitioning) return;
+      const v = live.camera.viewport();
+      const lens = live.camera.read();
+      world.send({ type: "WHEEL", at: { x: v.width / 2, y: v.height / 2 }, delta: 600 * Math.log(lens.zoom / top.returnZoom) + 2 });
+    };
+    hud.add({ glyph: "↩", title: "return", place: "inside", act: back, cls: "back" });
+    hud.add({ glyph: "♪", title: "sound", act: () => (sound.unlock(), sound.setMuted(!sound.muted())), cls: "sound" });
+    hud.add({ glyph: "⎙", title: "save", place: VAULT, act: () => vault.actions.save(), cls: "save" });
+    hud.add({ glyph: "⟲", title: "restore", place: VAULT, act: () => vault.actions.restore(), cls: "restore" });
+    hud.add({ glyph: "☠", title: "forged restore", place: VAULT, act: () => vault.actions.forge(), cls: "forge" });
+    hud.add({ glyph: "⏱", title: "ritual", place: VAULT, act: () => vault.actions.ritual(), cls: "ritual" });
+    hud.add({ glyph: "⎆", title: "carry", place: FORGE, act: () => (sound.unlock(), forge.carry()), cls: "carry" });
+
+    // ---- the World's own input + clock drive everything
+    let resume: (() => void) | undefined;
+    let frames = 0;
+    yield* hold(() =>
+      live.onZoom((at, delta, before) => {
+        navigation.zoom(observations.foreground(), at, delta, before);
+        if (navigation.transitioning) resume ??= live.suspendInput();
+      }),
+    );
+    yield* hold(() => live.onTap((at) => navigation.tap(observations.foreground(), at)));
+    const unlock = () => sound.unlock();
+    yield* hold(() => (window.addEventListener("pointerdown", unlock, { once: true }), () => window.removeEventListener("pointerdown", unlock)));
+    yield* hold(() =>
+      live.onFrame((ms) => {
+        frames++;
+        navigation.tick(ms);
+        feel.tick(ms);
+        monitor.refresh(Boolean(overview));
+        const snap = navigation.snapshot();
+        hud.refresh(snap.active, snap.visits.length > 0);
+        document.body.dataset.place = snap.active;
+        if (!navigation.transitioning && resume) {
+          resume();
+          resume = undefined;
+        }
+      }),
+    );
+    yield* hold(() => () => resume?.());
+
+    // ---- proof hooks (headless runs): facts only, no back doors into the engine
+    const w = window as unknown as Record<string, unknown>;
+    w.__troy3 = {
+      nav: () => navigation.snapshot(),
+      facts: () => ({ ring: ring.facts(), forge: forge.facts(), vault: vault.facts(), frames, feelings: feel.log() }),
+      screen: (place: keyof typeof places, id: string) => {
+        const p = places[place];
+        const node = p.object(id);
+        if (!node || node.destroyed) return;
+        const g = node.getGlobalPosition();
+        return { x: g.x, y: g.y };
+      },
+      world: (place: keyof typeof places, id: string) => {
+        const m = places[place].projection.committed.poses.find((q) => q.id === id)?.matrix;
+        return m && projectLens(live.camera.read(), live.camera.viewport(), { x: m.tx, y: m.ty });
+      },
+      worldToScreen: (x: number, y: number) => projectLens(live.camera.read(), live.camera.viewport(), { x, y }),
+      lens: () => live.camera.read(),
+      overview: () => overview?.snapshot(),
+    };
+    yield* Effect.addFinalizer(() => Effect.sync(() => delete w.__troy3));
+  }),
+);

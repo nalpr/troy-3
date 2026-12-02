@@ -1,0 +1,28 @@
+{
+  "name": "final-beast",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun ./dev.ts",
+    "build": "bun build ./index.html --target=browser --outdir=./dist --minify",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src dev.ts",
+    "format": "oxfmt src dev.ts index.html package.json tsconfig.json",
+    "format:check": "oxfmt --check src dev.ts index.html package.json tsconfig.json",
+    "verify": "bun run typecheck && bun test && bun run lint && bun run format:check && bun run build",
+    "verify:collision": "bun src/verify-collision.ts"
+  },
+  "dependencies": {
+    "@xstate/effect": "1.0.0-beta.3",
+    "effect": "4.1.7",
+    "pixi.js": "8.23.0",
+    "xstate": "6.0.0-beta.6"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "bun@1.4.5"
+}

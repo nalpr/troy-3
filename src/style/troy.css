@@ -1,0 +1,39 @@
+/* TROY·3 — cyber / devilish / uncluttered. Tokens (--void, --red, --accent, --mono …) come from
+   style/tokens.ts, written into each page's <head> by tools/build.ts. */
+html, body, #world { inline-size: 100%; block-size: 100%; margin: 0; overflow: hidden; }
+body { background: var(--void); color: var(--bone); font-family: var(--mono); touch-action: none; -webkit-user-select: none; user-select: none; }
+canvas { display: block; touch-action: none; }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 4;
+  background: repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, #000c 100%); }
+body[data-place="forge"] { --accent: var(--magenta); }
+body[data-place="vault"] { --accent: #3fa9ff; }
+
+.hud { position: fixed; inset: auto 0 0 auto; display: flex; flex-direction: column-reverse; gap: 8px; z-index: 6;
+  padding: 12px max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 12px; }
+.btn { --cut: 10px; inline-size: 48px; block-size: 48px; border: 0; padding: 0; cursor: pointer; font: 700 22px/1 var(--mono);
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--void));
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  box-shadow: inset 0 0 0 1.5px var(--accent); transition: transform .12s, background .2s; }
+.btn:active { transform: scale(.9); background: color-mix(in srgb, var(--accent) 40%, var(--void)); }
+.btn[hidden] { display: none; }
+.btn.back { font-size: 26px; }
+
+.say { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; translate: -50% 0; z-index: 7; pointer-events: none;
+  font: 700 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--red); padding: 9px 14px;
+  background: #05040ae6; box-shadow: inset 0 0 0 1.5px var(--red), 0 0 22px #ff244855; opacity: 0; white-space: nowrap; max-inline-size: 92vw; overflow: hidden; }
+.say.on { animation: say 1.6s steps(1) forwards, glitch .32s steps(2) 3; }
+@keyframes say { 0% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes glitch { 50% { transform: translateX(3px); filter: drop-shadow(-3px 0 var(--cyan)) drop-shadow(3px 0 var(--magenta)); } }
+
+/* the engine's observation panel (a second Lens), restyled: no words, just the eye */
+.observation-panel { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 6;
+  inline-size: min(230px, 46vw); padding: 0; background: transparent; border: 0; color: #3fa9ff; }
+.observation-panel summary { list-style: none; cursor: pointer; inline-size: 34px; block-size: 28px; display: grid; place-items: center;
+  font: 700 18px/1 var(--mono); background: #05040ae6; box-shadow: inset 0 0 0 1.5px #3fa9ff; }
+.observation-panel summary::-webkit-details-marker { display: none; }
+.observation-surface { block-size: min(150px, 22vh); margin-block-start: 4px; outline: 1.5px solid #3fa9ff; cursor: crosshair; touch-action: none; }
+.observation-panel p, .observation-panel button { display: none; }
+.maplink { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 6;
+  font: 700 20px/1 var(--mono); color: var(--cyan); text-decoration: none; inline-size: 38px; block-size: 34px; display: grid; place-items: center;
+  background: #05040ae6; box-shadow: inset 0 0 0 1.5px var(--cyan); }
+body:not([data-place="ring"]) .maplink { display: none; }
